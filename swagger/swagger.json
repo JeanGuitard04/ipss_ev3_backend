@@ -1,0 +1,427 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "API Insumos y Talleres",
+    "description": "API RESTful desarrollada en PHP siguiendo el patrón MVC. Permite gestionar insumos/productos y talleres.\n\n## Rendimiento y optimización\n- **Rate limiting:** 100 peticiones/minuto por IP, 5000/día por token.\n  - Headers: `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset`.\n- **Caché:** Respuestas GET incluyen `Cache-Control`, `ETag`, `Last-Modified`. Colecciones: 5 min, recursos individuales: 15 min.\n- **Tiempos esperados:** GET <200ms, POST/PUT <500ms, DELETE <300ms.\n- **Optimización:** Usa paginación (`?page=1&limit=20`), filtra campos (`?fields=nombre,precio`).\n",
+    "version": "1.0.0",
+    "contact": {
+      "name": "Soporte Técnico",
+      "email": "jean.guitard.alvarez@estudiante.ipss.cl"
+    }
+  },
+  "servers": [
+    {
+      "url": "/backend",
+      "description": "Servidor local"
+    }
+  ],
+  "tags": [
+    { "name": "Insumos", "description": "Operaciones relacionadas con insumos" },
+    { "name": "Talleres", "description": "Operaciones relacionadas con talleres" }
+  ],
+  "paths": {
+    "/insumos": {
+      "get": {
+        "summary": "Obtener lista de todos los insumos disponibles",
+        "tags": ["Insumos"],
+        "responses": {
+          "200": {
+            "description": "Lista de insumos obtenida correctamente",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Insumo" } }
+              }
+            },
+            "headers": {
+              "X-RateLimit-Limit": { "description": "Límite de peticiones por minuto", "schema": { "type": "integer" } },
+              "X-RateLimit-Remaining": { "description": "Peticiones restantes en el período actual", "schema": { "type": "integer" } },
+              "X-RateLimit-Reset": { "description": "Segundos hasta que se reinicie el límite", "schema": { "type": "integer" } },
+              "Cache-Control": { "description": "Política de caché", "schema": { "type": "string" } },
+              "ETag": { "description": "Identificador de versión de recurso", "schema": { "type": "string" } },
+              "Last-Modified": { "description": "Última modificación del recurso", "schema": { "type": "string", "format": "date-time" } }
+            }
+          },
+          "500": { "$ref": "#/components/responses/Error500" }
+        }
+      },
+      "post": {
+        "summary": "Crear un nuevo insumo",
+        "tags": ["Insumos"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/InsumoCreate" } }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Insumo creado exitosamente. Incluye headers de rate limit y caché.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensaje": { "type": "string", "example": "Insumo creado con éxito" },
+                    "insumo": { "$ref": "#/components/schemas/Insumo" }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-RateLimit-Limit": { "description": "Límite de peticiones por minuto", "schema": { "type": "integer" } },
+              "X-RateLimit-Remaining": { "description": "Peticiones restantes en el período actual", "schema": { "type": "integer" } },
+              "X-RateLimit-Reset": { "description": "Segundos hasta que se reinicie el límite", "schema": { "type": "integer" } },
+              "Cache-Control": { "description": "Política de caché", "schema": { "type": "string" } },
+              "ETag": { "description": "Identificador de versión de recurso", "schema": { "type": "string" } },
+              "Last-Modified": { "description": "Última modificación del recurso", "schema": { "type": "string", "format": "date-time" } }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Error400" },
+          "500": { "$ref": "#/components/responses/Error500" }
+        }
+      }
+    },
+    "/insumos/{id}": {
+      "get": {
+        "summary": "Obtener un insumo específico por su ID",
+        "tags": ["Insumos"],
+        "parameters": [ { "$ref": "#/components/parameters/idParam" } ],
+        "responses": {
+          "200": {
+            "description": "Insumo encontrado",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Insumo" } } }
+          },
+          "404": { "$ref": "#/components/responses/Error404" },
+          "500": { "$ref": "#/components/responses/Error500" }
+        }
+      },
+      "put": {
+        "summary": "Actualizar un insumo existente",
+        "tags": ["Insumos"],
+        "parameters": [ { "$ref": "#/components/parameters/idParam" } ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/InsumoUpdate" } }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Insumo actualizado correctamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensaje": { "type": "string", "example": "Insumo actualizado" },
+                    "insumo": { "$ref": "#/components/schemas/Insumo" }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Error400" },
+          "404": { "$ref": "#/components/responses/Error404" },
+          "500": { "$ref": "#/components/responses/Error500" }
+        }
+      },
+      "delete": {
+        "summary": "Eliminar un insumo",
+        "tags": ["Insumos"],
+        "parameters": [ { "$ref": "#/components/parameters/idParam" } ],
+        "responses": {
+          "200": {
+            "description": "Insumo eliminado correctamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensaje": { "type": "string", "example": "Insumo eliminado" }
+                  }
+                }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/Error404" },
+          "500": { "$ref": "#/components/responses/Error500" }
+        }
+      }
+    },
+    "/talleres": {
+      "get": {
+        "summary": "Obtener lista de todos los talleres disponibles",
+        "tags": ["Talleres"],
+        "responses": {
+          "200": {
+            "description": "Lista de talleres obtenida correctamente. Incluye headers de rate limit y caché.",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Taller" } }
+              }
+            },
+            "headers": {
+              "X-RateLimit-Limit": { "description": "Límite de peticiones por minuto", "schema": { "type": "integer" } },
+              "X-RateLimit-Remaining": { "description": "Peticiones restantes en el período actual", "schema": { "type": "integer" } },
+              "X-RateLimit-Reset": { "description": "Segundos hasta que se reinicie el límite", "schema": { "type": "integer" } },
+              "Cache-Control": { "description": "Política de caché", "schema": { "type": "string" } },
+              "ETag": { "description": "Identificador de versión de recurso", "schema": { "type": "string" } },
+              "Last-Modified": { "description": "Última modificación del recurso", "schema": { "type": "string", "format": "date-time" } }
+            }
+          },
+          "500": { "$ref": "#/components/responses/Error500" }
+        }
+      },
+      "post": {
+        "summary": "Crear un nuevo taller",
+        "tags": ["Talleres"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/TallerCreate" } }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Taller creado exitosamente. Incluye headers de rate limit y caché.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensaje": { "type": "string", "example": "Taller creado con éxito" },
+                    "taller": { "$ref": "#/components/schemas/Taller" }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-RateLimit-Limit": { "description": "Límite de peticiones por minuto", "schema": { "type": "integer" } },
+              "X-RateLimit-Remaining": { "description": "Peticiones restantes en el período actual", "schema": { "type": "integer" } },
+              "X-RateLimit-Reset": { "description": "Segundos hasta que se reinicie el límite", "schema": { "type": "integer" } },
+              "Cache-Control": { "description": "Política de caché", "schema": { "type": "string" } },
+              "ETag": { "description": "Identificador de versión de recurso", "schema": { "type": "string" } },
+              "Last-Modified": { "description": "Última modificación del recurso", "schema": { "type": "string", "format": "date-time" } }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Error400" },
+          "500": { "$ref": "#/components/responses/Error500" }
+        }
+      }
+    },
+    "/talleres/{id}": {
+      "get": {
+        "summary": "Obtener un taller específico por su ID",
+        "tags": ["Talleres"],
+        "parameters": [ { "$ref": "#/components/parameters/idParam" } ],
+        "responses": {
+          "200": {
+            "description": "Taller encontrado",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Taller" } } }
+          },
+          "404": { "$ref": "#/components/responses/Error404" },
+          "500": { "$ref": "#/components/responses/Error500" }
+        }
+      },
+      "put": {
+        "summary": "Actualizar un taller existente",
+        "tags": ["Talleres"],
+        "parameters": [ { "$ref": "#/components/parameters/idParam" } ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/TallerUpdate" } }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Taller actualizado correctamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensaje": { "type": "string", "example": "Taller actualizado" },
+                    "taller": { "$ref": "#/components/schemas/Taller" }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Error400" },
+          "404": { "$ref": "#/components/responses/Error404" },
+          "500": { "$ref": "#/components/responses/Error500" }
+        }
+      },
+      "delete": {
+        "summary": "Eliminar un taller",
+        "tags": ["Talleres"],
+        "parameters": [ { "$ref": "#/components/parameters/idParam" } ],
+        "responses": {
+          "200": {
+            "description": "Taller eliminado correctamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensaje": { "type": "string", "example": "Taller eliminado" }
+                  }
+                }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/Error404" },
+          "500": { "$ref": "#/components/responses/Error500" }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "idParam": {
+        "name": "id",
+        "in": "path",
+        "description": "ID del recurso",
+        "required": true,
+        "schema": { "type": "integer", "format": "int64", "minimum": 1 },
+        "example": 1
+      }
+    },
+    "responses": {
+      "Error400": {
+        "description": "Solicitud incorrecta",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": { "type": "string", "example": "Faltan campos requeridos" }
+              }
+            }
+          }
+        },
+        "headers": {
+          "X-RateLimit-Limit": { "description": "Límite de peticiones por minuto", "schema": { "type": "integer" } },
+          "X-RateLimit-Remaining": { "description": "Peticiones restantes en el período actual", "schema": { "type": "integer" } },
+          "X-RateLimit-Reset": { "description": "Segundos hasta que se reinicie el límite", "schema": { "type": "integer" } },
+          "Cache-Control": { "description": "Política de caché", "schema": { "type": "string" } },
+          "ETag": { "description": "Identificador de versión de recurso", "schema": { "type": "string" } },
+          "Last-Modified": { "description": "Última modificación del recurso", "schema": { "type": "string", "format": "date-time" } }
+        }
+      },
+      "Error404": {
+        "description": "Recurso no encontrado",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": { "type": "string", "example": "Registro no encontrado" }
+              }
+            }
+          }
+        },
+        "headers": {
+          "X-RateLimit-Limit": { "description": "Límite de peticiones por minuto", "schema": { "type": "integer" } },
+          "X-RateLimit-Remaining": { "description": "Peticiones restantes en el período actual", "schema": { "type": "integer" } },
+          "X-RateLimit-Reset": { "description": "Segundos hasta que se reinicie el límite", "schema": { "type": "integer" } },
+          "Cache-Control": { "description": "Política de caché", "schema": { "type": "string" } },
+          "ETag": { "description": "Identificador de versión de recurso", "schema": { "type": "string" } },
+          "Last-Modified": { "description": "Última modificación del recurso", "schema": { "type": "string", "format": "date-time" } }
+        }
+      },
+      "Error500": {
+        "description": "Error interno del servidor",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": { "type": "string", "example": "Error interno del servidor" }
+              }
+            }
+          }
+        },
+        "headers": {
+          "X-RateLimit-Limit": { "description": "Límite de peticiones por minuto", "schema": { "type": "integer" } },
+          "X-RateLimit-Remaining": { "description": "Peticiones restantes en el período actual", "schema": { "type": "integer" } },
+          "X-RateLimit-Reset": { "description": "Segundos hasta que se reinicie el límite", "schema": { "type": "integer" } },
+          "Cache-Control": { "description": "Política de caché", "schema": { "type": "string" } },
+          "ETag": { "description": "Identificador de versión de recurso", "schema": { "type": "string" } },
+          "Last-Modified": { "description": "Última modificación del recurso", "schema": { "type": "string", "format": "date-time" } }
+        }
+      }
+    },
+    "schemas": {
+      "Insumo": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 1 },
+          "nombre": { "type": "string", "example": "Papel Fotográfico A4" },
+          "descripcion": { "type": "string", "example": "Papel fotográfico de alta calidad para impresiones profesionales" },
+          "precio": { "type": "number", "format": "float", "example": 45.99 },
+          "stock": { "type": "integer", "example": 100 },
+          "fecha_creacion": { "type": "string", "format": "date-time", "example": "2025-09-05T10:30:00Z" },
+          "fecha_actualizacion": { "type": "string", "format": "date-time", "example": "2025-09-05T15:45:00Z" }
+        }
+      },
+      "InsumoCreate": {
+        "type": "object",
+        "required": ["nombre", "precio", "stock"],
+        "properties": {
+          "nombre": { "type": "string", "example": "Papel Fotográfico A4" },
+          "descripcion": { "type": "string", "example": "Papel fotográfico de alta calidad para impresiones profesionales" },
+          "precio": { "type": "number", "format": "float", "example": 45.99 },
+          "stock": { "type": "integer", "example": 100 }
+        }
+      },
+      "InsumoUpdate": {
+        "type": "object",
+        "properties": {
+          "nombre": { "type": "string", "example": "Papel Fotográfico A4" },
+          "descripcion": { "type": "string", "example": "Papel fotográfico de alta calidad para impresiones profesionales" },
+          "precio": { "type": "number", "format": "float", "example": 45.99 },
+          "stock": { "type": "integer", "example": 100 }
+        }
+      },
+      "Taller": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 1 },
+          "nombre": { "type": "string", "example": "Fotografía para Principiantes" },
+          "descripcion": { "type": "string", "example": "Taller introductorio a la fotografía digital" },
+          "fecha": { "type": "string", "format": "date", "example": "2025-10-15" },
+          "duracion": { "type": "string", "example": "3 horas" },
+          "capacidad": { "type": "integer", "example": 15 },
+          "instructor": { "type": "string", "example": "Carlos Rodríguez" },
+          "fecha_creacion": { "type": "string", "format": "date-time", "example": "2025-09-05T10:30:00Z" },
+          "fecha_actualizacion": { "type": "string", "format": "date-time", "example": "2025-09-05T15:45:00Z" }
+        }
+      },
+      "TallerCreate": {
+        "type": "object",
+        "required": ["nombre", "fecha", "instructor"],
+        "properties": {
+          "nombre": { "type": "string", "example": "Fotografía para Principiantes" },
+          "descripcion": { "type": "string", "example": "Taller introductorio a la fotografía digital" },
+          "fecha": { "type": "string", "format": "date", "example": "2025-10-15" },
+          "duracion": { "type": "string", "example": "3 horas", "default": "2 horas" },
+          "capacidad": { "type": "integer", "example": 15, "default": 20 },
+          "instructor": { "type": "string", "example": "Carlos Rodríguez" }
+        }
+      },
+      "TallerUpdate": {
+        "type": "object",
+        "properties": {
+          "nombre": { "type": "string", "example": "Fotografía para Principiantes" },
+          "descripcion": { "type": "string", "example": "Taller introductorio a la fotografía digital" },
+          "fecha": { "type": "string", "format": "date", "example": "2025-10-15" },
+          "duracion": { "type": "string", "example": "3 horas" },
+          "capacidad": { "type": "integer", "example": 15 },
+          "instructor": { "type": "string", "example": "Carlos Rodríguez" }
+        }
+      }
+    }
+  }
+}

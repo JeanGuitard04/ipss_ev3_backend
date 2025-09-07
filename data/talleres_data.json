@@ -1,0 +1,52 @@
+[
+    {
+        "id": 1,
+        "nombre": "Fotograf\u00eda para Principiantes",
+        "descripcion": "Taller introductorio a la fotograf\u00eda digital",
+        "fecha": "2025-10-15",
+        "duracion": "3 horas",
+        "capacidad": 15,
+        "instructor": "Carlos Rodr\u00edguez",
+        "fecha_creacion": "2025-09-05 08:30:00"
+    },
+    {
+        "id": 2,
+        "nombre": "Retoque Fotogr\u00e1fico Profesional",
+        "descripcion": "Aprende t\u00e9cnicas avanzadas de retoque con Photoshop",
+        "fecha": "2025-10-20",
+        "duracion": "4 horas",
+        "capacidad": 12,
+        "instructor": "Ana Mart\u00ednez",
+        "fecha_creacion": "2025-09-05 09:45:00"
+    },
+    {
+        "id": 3,
+        "nombre": "Fotograf\u00eda de Productos",
+        "descripcion": "T\u00e9cnicas para fotografiar productos para e-commerce",
+        "fecha": "2025-11-05",
+        "duracion": "5 horas",
+        "capacidad": 10,
+        "instructor": "Juan P\u00e9rez",
+        "fecha_creacion": "2025-09-05 11:20:00"
+    },
+    {
+        "id": 4,
+        "nombre": "Fotograf\u00eda Avanzada",
+        "descripcion": "Taller profesional de fotograf\u00eda avanzada",
+        "fecha": "2025-10-15",
+        "duracion": "30 horas",
+        "capacidad": 15,
+        "instructor": "Fernando Riquelme",
+        "fecha_creacion": "2025-09-06 21:38:26"
+    },
+    {
+        "id": 5,
+        "nombre": "Taller generado por cliente",
+        "descripcion": "Prueba desde cliente PHP",
+        "fecha": "2025-12-01",
+        "duracion": "2 horas",
+        "capacidad": 20,
+        "instructor": "Instructor Cliente",
+        "fecha_creacion": "2025-09-07 19:20:42"
+    }
+]

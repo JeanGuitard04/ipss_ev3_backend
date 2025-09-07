@@ -1,0 +1,35 @@
+[
+    {
+        "id": 1,
+        "nombre": "Papel Fotogr\u00e1fico A4",
+        "descripcion": "Papel fotogr\u00e1fico de alta calidad para impresiones profesionales",
+        "precio": 4500,
+        "stock": 100,
+        "fecha_creacion": "2025-09-05 08:30:00"
+    },
+    {
+        "id": 2,
+        "nombre": "Papel Fotogr\u00e1fico Brillante A4",
+        "descripcion": "Papel fotogr\u00e1fico de alta calidad para impresiones profesionales",
+        "precio": 5000,
+        "stock": 100,
+        "fecha_creacion": "2025-09-05 09:15:00",
+        "fecha_actualizacion": "2025-09-06 21:47:43"
+    },
+    {
+        "id": 3,
+        "nombre": "Memoria SD 64GB",
+        "descripcion": "Memoria SD de alta velocidad para c\u00e1maras profesionales",
+        "precio": 25000,
+        "stock": 30,
+        "fecha_creacion": "2025-09-05 10:00:00"
+    },
+    {
+        "id": 4,
+        "nombre": "Insumo generado por cliente",
+        "descripcion": "Prueba desde cliente PHP",
+        "precio": 123.45,
+        "stock": 10,
+        "fecha_creacion": "2025-09-07 19:20:41"
+    }
+]

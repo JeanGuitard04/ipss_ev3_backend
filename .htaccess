@@ -1,0 +1,11 @@
+RewriteEngine On
+RewriteBase /backend/
+
+# Permitir acceso directo a la documentación Swagger
+RewriteRule ^docs/?$ swagger/index.php [L]
+RewriteRule ^docs/swagger.yaml$ swagger/swagger.yaml [L]
+
+# Resto de las solicitudes van al index.php
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ public/index.php [QSA,L]
